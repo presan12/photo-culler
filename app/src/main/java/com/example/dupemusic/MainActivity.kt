@@ -489,5 +489,53 @@ fun PhotoScreen() {
                         }
 
                         else -> {
-                            items(scored.sortedBy { it.a.score }, key = { it.photo.id }) { s ->
-    
+                            items(scored.sortedBy { it.a.score }, key = { it.photo.id }) { s ->                                PhotoRow(
+                                    s = s,
+                                    best = false,
+                                    checked = selected[s.photo.id] == true,
+                                    tags = problemTags(s.a, limit),
+                                    onCheck = { setTick(s.photo.id, it) },
+                                    onPreview = { preview = s }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    preview?.let { s ->
+        AlertDialog(
+            onDismissRequest = { preview = null },
+            confirmButton = { TextButton(onClick = { preview = null }) { Text("Close") } },
+            title = { Text(s.photo.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            text = {
+                Column {
+                    Thumb(
+                        uri = s.photo.uri,
+                        px = 1200,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(320.dp),
+                        fit = true
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text("Score ${s.a.score}/100", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        "Sharpness ${s.a.sharpness.roundToInt()}  |  " +
+                            "Brightness ${s.a.meanLum.roundToInt()}/255",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        "Faces: ${s.a.faces}, eyes closed: ${s.a.closedFaces}",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text("Folder: ${s.photo.folder}", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        )
+    }
+}
+                        
+                
